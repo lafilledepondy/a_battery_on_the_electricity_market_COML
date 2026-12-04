@@ -10,9 +10,9 @@
 
 ```bash
 # Clone the repository (including the report submodule)
-git clone --recurse-submodules https://github.com/lafilledepondy/price_aware_maintenance_COML.git
+git clone --recurse-submodules https://github.com/lafilledepondy/a_battery_on_the_electricity_market_COML.git
 
-cd price_aware_maintenance_COML
+cd a_battery_on_the_electricity_market_COML
 
 # Create virtual environment
 python3 -m venv venv
