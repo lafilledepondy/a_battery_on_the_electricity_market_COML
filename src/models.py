@@ -14,7 +14,7 @@ def create_empty_model(verbose: bool) -> gp.Model:  #Copier projet GOPP
     env = gp.Env(empty=True)
     env.setParam("OutputFlag", 1 if verbose else 0)   # 0 : n'affiche rien, même pas la licence
     env.start()
-    return gp.Model(env=env) gv
+    return gp.Model(env=env) 
 
 #Copier projet GOPP
 # def solve_model(model: gp.Model, time_lcode_projet_GOPP/model_stats.pyimit: float, threads: int) -> tuple[Status, float | None, float | None, float]:
@@ -76,7 +76,7 @@ def build_model():
 
     objective = gp.quicksum(
         prices[t]*(v[t]-u[t])
-        for t in range(T-1)
+        for t in range(T, 1)
     )
     model.setObjective(objective, -1)
 
