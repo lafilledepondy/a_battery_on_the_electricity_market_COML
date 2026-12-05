@@ -75,7 +75,7 @@ def build_model():
         )
 
     objective = gp.quicksum(
-        prices[t+1]*(v[t]-u[t])
+        prices[t-1]*(v[t]-u[t])
         for t in range(T, 1)
     )
     model.setObjective(objective, -1)
