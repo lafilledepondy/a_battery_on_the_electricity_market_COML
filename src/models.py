@@ -49,7 +49,7 @@ def build_model():
     model = create_empty_model(verbose = True)
 
     u = {}
-    for t in range(T , 1):
+    for t in range(1, T):
         u[t] = model.addVar(
             lb = 0,
             ub = R,
@@ -66,7 +66,7 @@ def build_model():
             name = f"s_{t}"
         )
     v = {}
-    for t in range(T , 1):
+    for t in range(1, T):
         v[t] = model.addVar(
             lb = 0,
             ub = R,
@@ -76,23 +76,26 @@ def build_model():
 
     objective = gp.quicksum(
         prices[t-1]*(v[t]-u[t])
-        for t in range(T, 1)
+        for t in range(1, T)
     )
-    model.setObjective(objective, -1)
+    model.setObjective(objective, gp.GRB.MAXIMIZE)
 
     s[0] = 0 
 
-    for t in range(T,1):
+    for t in range(1, T):
         model.addConstr(s[t] == s[t-1] + u[t] - v[t])
 
-    return model
+    return model, u, v, s
 
-model = build_model()
+model, u_var, v_var, s_var = build_model()
 start = time.perf_counter()
 model.optimize()
 solve_time = time.perf_counter() - start
 
 print(GRB.OPTIMAL)
 print(solve_time)
+print(u_var)
+print(v_var)
+print(s_var)
 
 
