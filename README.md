@@ -8,9 +8,13 @@
 
 ### Installation
 
+*NOTE: `rapport/` is a private Git submodule linked to the PLM Overleaf latex project. You can ignore this folder when cloning the main repository.*
+
 ```bash
 # Clone the repository (including the report submodule)
-git clone --recurse-submodules https://github.com/lafilledepondy/a_battery_on_the_electricity_market_COML.git
+# git clone --recurse-submodules https://github.com/lafilledepondy/a_battery_on_the_electricity_market_COML.git
+
+git clone https://github.com/lafilledepondy/a_battery_on_the_electricity_market_COML.git
 
 cd a_battery_on_the_electricity_market_COML
 
@@ -26,7 +30,86 @@ pip install -r requirements.txt
 ### Usage
 
 ```bash
-python3 main.py
+TODO
+```
+
+
+## Project Structure
+
+```text
+a_battery_on_the_electricity_market_COML/
+│
+├── README.md
+├── requirements.txt
+├── (.gitignore, ...)
+│
+├── src/
+│   ├── battery_LP.py
+│   ├── battery_solver.py
+│   ├── data_loader.py
+│   ├── evaluation.py
+│   ├── price_prediction_model.py
+│   ├── spo_plus_loss.py
+│   └── utils.py
+│
+├── scripts/
+│   ├── run_experiments.py
+│   └── create_summary.py
+│
+├── tests/
+│   ├── test_battery_LP.py
+│   ├── test_battery_solver.py
+│   ├── test_data_loader.py
+│   ├── test_evaluation.py
+│   └── test_spo_plus_loss.py
+│
+├── results/
+│   ├── figures/
+│   ├── tables/
+│   └── experiments/
+│
+└── raport/
+    └── ...
+```
+
+## Purpose of Each File
+
+| File | Main purpose |
+|---|---|
+| `battery_LP.py` | Defines the battery optimization problem: decision variables, objective function, and constraints. |
+| `battery_solver.py` | Solves the battery linear program using the predicted electricity prices. |
+| `data_loader.py` | Loads and prepares historical electricity prices and input features. |
+| `evaluation.py` | Evaluates predictions and decisions using metrics such as profit, regret, and prediction error. |
+| `price_prediction_model.py` | Implements the machine learning model that predicts future electricity prices. |
+| `spo_plus_loss.py` | Implements the SPO+ loss function and its subgradient. |
+| `utils.py` | Contains shared helper functions used across the project. |
+| `run_experiments.py` | Runs the training and experimental pipeline and compares different methods. |
+| `create_summary.py` | Collects experiment results and generates summary tables and figures. |
+
+## Workflow
+
+*NOTE: use mermaid to preview in the *
+
+```mermaid
+flowchart TD
+    A["Historical data: context x + true prices π"]
+    A --> B["Price prediction model φw(x)"]
+
+    B --> C["PTO: train with MSE"]
+    B --> D["DFL: train with SPO+"]
+
+    C --> E["Trained PTO model"]
+    D --> F["Battery LP + SPO+ subgradient"]
+    F --> G["Update model parameters"]
+    G --> D
+    G --> H["Trained DFL model"]
+
+    E --> I["Predict next-day prices"]
+    H --> I
+
+    I --> J["Battery optimization LP"]
+    J --> K["Charge / discharge decisions"]
+    K --> L["Evaluate profit and regret"]
 ```
 
 ## Documentation

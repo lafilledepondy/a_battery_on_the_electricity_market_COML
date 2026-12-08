@@ -45,7 +45,7 @@ def build_model():
     R = S
     s0 = 0
 
-    prices = [20,50,30]
+    pi = [20,50,30]
     model = create_empty_model(verbose = True)
 
     u = {}
@@ -75,7 +75,7 @@ def build_model():
         )
 
     objective = gp.quicksum(
-        prices[t-1]*(v[t]-u[t])
+        pi[t-1]*(v[t]-u[t])
         for t in range(1, T)
     )
     model.setObjective(objective, gp.GRB.MAXIMIZE)
