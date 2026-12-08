@@ -88,7 +88,7 @@ a_battery_on_the_electricity_market_COML/
 
 ## Workflow
 
-*NOTE: use mermaid to preview in the *
+*NOTE: use mermaid to preview in your code editor.*
 
 ```mermaid
 flowchart TD
