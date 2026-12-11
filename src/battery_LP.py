@@ -40,16 +40,22 @@ def create_empty_model(verbose: bool) -> gp.Model:  #Copier projet GOPP
 #     return Status.NO_SOLUTION, None, None, solve_time
 
 def build_model():
-    T = 3
-    S = 1
-    R = S
+    
+    T = 24
+    S = 500
+    R = 100
     s0 = 0
 
-    pi = [20,50,30]
+    pi = [
+    35, 30, 28, 25, 27, 32,
+    45, 65, 85, 100, 95, 80,
+    70, 60, 55, 65, 90, 130,
+    160, 145, 110, 80, 55, 40
+]
     model = create_empty_model(verbose = True)
 
     u = {}
-    for t in range(1, T):
+    for t in range(1, T+1):
         u[t] = model.addVar(
             lb = 0,
             ub = R,
@@ -58,7 +64,7 @@ def build_model():
         )
 
     s = {}
-    for t in range(T):
+    for t in range(T+1):
         s[t] = model.addVar(
             lb = 0,
             ub = S,
@@ -66,7 +72,7 @@ def build_model():
             name = f"s_{t}"
         )
     v = {}
-    for t in range(1, T):
+    for t in range(1, T+1):
         v[t] = model.addVar(
             lb = 0,
             ub = R,
@@ -76,13 +82,13 @@ def build_model():
 
     objective = gp.quicksum(
         pi[t-1]*(v[t]-u[t])
-        for t in range(1, T)
+        for t in range(1, T+1)
     )
     model.setObjective(objective, gp.GRB.MAXIMIZE)
 
     s[0] = 0 
 
-    for t in range(1, T):
+    for t in range(1, T+1):
         model.addConstr(s[t] == s[t-1] + u[t] - v[t])
 
     return model, u, v, s
@@ -92,10 +98,10 @@ start = time.perf_counter()
 model.optimize()
 solve_time = time.perf_counter() - start
 
-print(GRB.OPTIMAL)
+print(model.ObjVal)
 print(solve_time)
-print(u_var)
-print(v_var)
-print(s_var)
+# print(u_var)
+# print(v_var)
+# print(s_var)
 
 
