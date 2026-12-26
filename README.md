@@ -1,3 +1,5 @@
+# A Battery on the Electricity Market
+
 ## Overview
 
 ## Quick Start
@@ -8,12 +10,8 @@
 
 ### Installation
 
-*NOTE: `rapport/` is a private Git submodule linked to the PLM Overleaf latex project. You can ignore this folder when cloning the main repository.*
-
 ```bash
-# Clone the repository (including the report submodule)
-# git clone --recurse-submodules https://github.com/lafilledepondy/a_battery_on_the_electricity_market_COML.git
-
+# Clone the repository
 git clone https://github.com/lafilledepondy/a_battery_on_the_electricity_market_COML.git
 
 cd a_battery_on_the_electricity_market_COML
@@ -24,6 +22,7 @@ source venv/bin/activate # on Linux
 # venv\Scripts\activate # on Windows
 
 # Install dependencies
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 ```
 
@@ -32,7 +31,6 @@ pip install -r requirements.txt
 ```bash
 TODO
 ```
-
 
 ## Project Structure
 
@@ -53,8 +51,9 @@ a_battery_on_the_electricity_market_COML/
 │   └── utils.py
 │
 ├── scripts/
-│   ├── run_experiments.py
-│   └── create_summary.py
+│   ├── create_data.py
+│   ├── create_summary.py
+│   └── run_experiments.py
 │
 ├── tests/
 │   ├── test_battery_LP.py
@@ -64,31 +63,31 @@ a_battery_on_the_electricity_market_COML/
 │   └── test_spo_plus_loss.py
 │
 ├── results/
-│   ├── figures/
-│   ├── tables/
-│   └── experiments/
+│   └── ...
 │
-└── raport/
+└── report/
     └── ...
 ```
 
+_Note: Use marimo for `.py` files in`scripts/`_
+
 ## Purpose of Each File
 
-| File | Main purpose |
-|---|---|
-| `battery_LP.py` | Defines the battery optimization problem: decision variables, objective function, and constraints. |
-| `battery_solver.py` | Solves the battery linear program using the predicted electricity prices. |
-| `data_loader.py` | Loads and prepares historical electricity prices and input features. |
-| `evaluation.py` | Evaluates predictions and decisions using metrics such as profit, regret, and prediction error. |
-| `price_prediction_model.py` | Implements the machine learning model that predicts future electricity prices. |
-| `spo_plus_loss.py` | Implements the SPO+ loss function and its subgradient. |
-| `utils.py` | Contains shared helper functions used across the project. |
-| `run_experiments.py` | Runs the training and experimental pipeline and compares different methods. |
-| `create_summary.py` | Collects experiment results and generates summary tables and figures. |
+| File                        | Main purpose                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
+| `battery_LP.py`             | Defines the battery optimization problem: decision variables, objective function, and constraints. |
+| `battery_solver.py`         | Solves the battery linear program using the predicted electricity prices.                          |
+| `data_loader.py`            | Loads and prepares historical electricity prices and input features.                               |
+| `evaluation.py`             | Evaluates predictions and decisions using metrics such as profit, regret, and prediction error.    |
+| `price_prediction_model.py` | Implements the machine learning model that predicts future electricity prices.                     |
+| `spo_plus_loss.py`          | Implements the SPO+ loss function and its subgradient.                                             |
+| `utils.py`                  | Contains shared helper functions used across the project.                                          |
+| `run_experiments.py`        | Runs the training and experimental pipeline and compares different methods.                        |
+| `create_summary.py`         | Collects experiment results and generates summary tables and figures.                              |
 
 ## Workflow
 
-*NOTE: use mermaid to preview in your code editor.*
+_NOTE: use mermaid to preview in your code editor._
 
 ```mermaid
 flowchart TD
