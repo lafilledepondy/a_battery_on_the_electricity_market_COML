@@ -7,8 +7,10 @@ app = marimo.App()
 @app.cell
 def _():
     import pandas as pd
+    import numpy as np
 
-    return (pd,)
+
+    return np, pd
 
 
 @app.cell
@@ -18,8 +20,7 @@ def _(pd):
 
 
 @app.cell
-def _(pd):
-    import numpy as np
+def _(np, pd):
     rng = np.random.default_rng(42)
     n_jours = 100
     n_heures = 24
@@ -31,7 +32,7 @@ def _(pd):
     indicateur_confiance = np.repeat(confiance_par_date, n_heures)
     _meteo = rng.integers(1, 6, size=n_lignes)
     df_1 = pd.DataFrame({'date': dates, 'heure': heures, 'saison': saisons, 'prix du jour': 0, 'indicateur de confiance': indicateur_confiance, 'meteo': _meteo, 'pi': 0})
-    return df_1, n_lignes, np, rng
+    return df_1, n_lignes, rng
 
 
 @app.cell
