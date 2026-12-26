@@ -55,7 +55,7 @@ def _(df_1):
 
 @app.cell
 def _(df_1):
-    df_1.to_csv('../data/data.csv', index=False)
+    df_1.to_csv('../data/dataset.csv', index=False)
     return
 
 
