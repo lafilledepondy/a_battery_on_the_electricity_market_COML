@@ -3,19 +3,15 @@ import time
 import gurobipy as gp
 from gurobipy import GRB
 
+from data_loader import BatteryData_LPmodel
+
 class Battery_LP:
-    def __init__(self, 
-                T:int, 
-                S:float, 
-                R:float, 
-                s0:float, 
-                pi:list, 
-                verbose=True) -> None :
-        self.T = T
-        self.S = S
-        self.R = R
-        self.s0 = s0
-        self.pi = pi
+    def __init__(self, data: BatteryData_LPmodel, verbose: bool = True) -> None:
+        self.T = data.T
+        self.S = data.S
+        self.R = data.R
+        self.s0 = data.s0
+        self.pi = data.pi
         self.verbose = verbose
         # TODO: self.terminal_empty = terminal_empty
         
@@ -32,7 +28,7 @@ class Battery_LP:
         self.s = {}  # State of charge
 
         self.solve_time = None
-        self.status = None        
+        self.status = None
 
     def create_empty_LPmodel(self):
         env = gp.Env(empty=True)
@@ -159,12 +155,14 @@ class Battery_LP:
 
 
 # def main():
-#     battery = Battery_LP(
-#         T=3,
+#     from data_loader import load_battery_data
+#     data = load_battery_data(
+#         csv_path="data/dataset_toy.csv",
 #         S=1,
 #         R=1,
 #         s0=0,
-#         pi = [20, 50, 30],
+#     )
+#     battery = Battery_LP(data,
 #         verbose=True
 #     )
 #     battery.build_LPmodel()

@@ -27,7 +27,9 @@ def _(n_heures, n_jours, n_lignes, np, rng):
     dates = np.repeat(np.arange(1, n_jours + 1), n_heures)
     heures = np.tile(np.arange(n_heures), n_jours)
 
-    saisons = np.repeat(np.arange(1, 5), 25 * n_heures)
+    jours_par_saison = max(1, n_jours // 4)
+    saisons_par_date = np.repeat(np.arange(1, 5), jours_par_saison)[:n_jours]
+    saisons = np.repeat(saisons_par_date, n_heures)
 
     confiance_par_date = rng.integers(1, 11, size=n_jours)
     indicateur_confiance = np.repeat(confiance_par_date, n_heures)

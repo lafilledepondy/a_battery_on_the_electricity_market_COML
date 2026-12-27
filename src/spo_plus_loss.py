@@ -13,3 +13,22 @@
 #         opt.zero_grad() # reset the gradients (PyTorch accumulates them)
 #         loss.backward() # gradient w.r.t. w, via the subgradient of SPO+
 #         opt.step() 
+
+
+# TP 
+# def spo_plus_loss(c_hat, costs, paths):
+#     # TODO: paste the AI's code here, unchanged
+#     # raise NotImplementedError("paste the AI's spo_plus_loss here")
+   
+#     # Solve the shortest-path problem with modified costs
+#     y_hat = shortest_path(2 * c_hat - costs)
+
+#     # Compute the SPO+ loss for each sample
+#     loss = (
+#         -((2 * c_hat - costs) * y_hat).sum(dim=(1, 2))
+#         + (2 * c_hat * paths).sum(dim=(1, 2))
+#         - (costs * paths).sum(dim=(1, 2))
+#     )
+
+#     # Return the mean loss over the batch
+#     return loss.mean()
