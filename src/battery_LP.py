@@ -154,7 +154,7 @@ class Battery_LP:
 
 
 
-# def main():
+# def mabin():
 #     from data_loader import load_battery_data
 #     data = load_battery_data(
 #         csv_path="data/dataset_toy.csv",
