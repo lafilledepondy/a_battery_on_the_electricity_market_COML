@@ -30,6 +30,9 @@ pip install -r requirements.txt
 
 ```bash
 TODO
+
+# to run the tests
+python3 -m pytest tests/test_data_loader.py -v
 ```
 
 ## Project Structure
