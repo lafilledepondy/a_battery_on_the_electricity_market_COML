@@ -22,7 +22,7 @@ source venv/bin/activate # on Linux
 # venv\Scripts\activate # on Windows
 
 # Install dependencies
-# pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 ```
 
