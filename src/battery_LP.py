@@ -154,23 +154,23 @@ class Battery_LP:
 
 
 
-def main():
-    from src.data_loader import load_LP_data
-    data = load_LP_data(
-        csv_path="data/dataset_toy.csv",
-        param_path="data/parameters_toy.txt",
-        s0=0,
-        date=1
-    )
-    battery = Battery_LP(data,
-        verbose=True
-    )
-    battery.build_LPmodel()
-    status, solve_time = battery.solve_LPmodel()
-    battery.print_solution_LPmodel()
-    solution = battery.get_solution_LPmodel()
-    battery.close_LPmodel()
-if __name__ == "__main__": main()
+# def main():
+#     from src.data_loader import load_LP_data
+#     data = load_LP_data(
+#         csv_path="data/dataset_toy.csv",
+#         param_path="data/parameters_toy.txt",
+#         s0=0,
+#         date=1
+#     )
+#     battery = Battery_LP(data,
+#         verbose=True
+#     )
+#     battery.build_LPmodel()
+#     status, solve_time = battery.solve_LPmodel()
+#     battery.print_solution_LPmodel()
+#     solution = battery.get_solution_LPmodel()
+#     battery.close_LPmodel()
+# if __name__ == "__main__": main()
 
 # def build_model():
     
