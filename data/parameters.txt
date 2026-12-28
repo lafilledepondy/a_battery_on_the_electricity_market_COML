@@ -1,0 +1,5 @@
+S = 10.0 # Battery capacity (MWh)
+R = 2.0 # Maximum charging/discharging (MW)/hour
+
+T = 24 # =1day
+n_days = 100 

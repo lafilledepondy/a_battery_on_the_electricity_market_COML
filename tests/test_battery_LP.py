@@ -1,6 +1,8 @@
 import pytest
 from gurobipy import GRB
+
 from src.battery_LP import Battery_LP
+from src.data_loader import LPmodelData
 
 
 def assert_feasible_solution(battery: Battery_LP, sol: dict):
@@ -22,7 +24,8 @@ def assert_feasible_solution(battery: Battery_LP, sol: dict):
 
 
 def test_simple_arbitrage():
-    battery = Battery_LP(T=3, S=1, R=1, s0=0, pi=[20, 50, 30], verbose=False)
+    data = LPmodelData(T=3, S=1, R=1, s0=0, pi=[20, 50, 30])
+    battery = Battery_LP(data, verbose=False)
     try:
         status, _ = battery.solve_LPmodel()
         assert status == GRB.OPTIMAL
@@ -35,7 +38,8 @@ def test_simple_arbitrage():
 
 
 def test_decreasing_prices_empty_battery():
-    battery = Battery_LP(T=3, S=10, R=5, s0=0, pi=[30, 20, 10], verbose=False)
+    data = LPmodelData(T=3, S=10, R=5, s0=0, pi=[30, 20, 10])
+    battery = Battery_LP(data, verbose=False)
     try:
         status, _ = battery.solve_LPmodel()
         assert status == GRB.OPTIMAL
@@ -47,7 +51,8 @@ def test_decreasing_prices_empty_battery():
 
 
 def test_initial_charge_discharges_at_peak():
-    battery = Battery_LP(T=2, S=10, R=5, s0=4, pi=[30, 10], verbose=False)
+    data = LPmodelData(T=2, S=10, R=5, s0=4, pi=[30, 10])
+    battery = Battery_LP(data, verbose=False)
     try:
         status, _ = battery.solve_LPmodel()
         assert status == GRB.OPTIMAL
@@ -59,7 +64,8 @@ def test_initial_charge_discharges_at_peak():
 
 
 def test_rate_limit_caps_arbitrage():
-    battery = Battery_LP(T=2, S=10, R=3, s0=0, pi=[10, 50], verbose=False)
+    data = LPmodelData(T=2, S=10, R=3, s0=0, pi=[10, 50])
+    battery = Battery_LP(data, verbose=False)
     try:
         status, _ = battery.solve_LPmodel()
         assert status == GRB.OPTIMAL
@@ -72,15 +78,16 @@ def test_rate_limit_caps_arbitrage():
 
 def test_invalid_inputs():
     with pytest.raises(ValueError):
-        Battery_LP(T=3, S=10, R=5, s0=0, pi=[10, 20], verbose=False)
+        Battery_LP(LPmodelData(T=3, S=10, R=5, s0=0, pi=[10, 20]), verbose=False)
 
     with pytest.raises(ValueError):
-        Battery_LP(T=2, S=10, R=5, s0=-1, pi=[10, 20], verbose=False)
+        Battery_LP(LPmodelData(T=2, S=10, R=5, s0=-1, pi=[10, 20]), verbose=False)
 
     with pytest.raises(ValueError):
-        Battery_LP(T=2, S=10, R=5, s0=11, pi=[10, 20], verbose=False)
+        Battery_LP(LPmodelData(T=2, S=10, R=5, s0=11, pi=[10, 20]), verbose=False)
 
 
 def test_get_solution_before_solve_returns_none():
-    battery = Battery_LP(T=2, S=10, R=5, s0=0, pi=[10, 20], verbose=False)
+    data = LPmodelData(T=2, S=10, R=5, s0=0, pi=[10, 20])
+    battery = Battery_LP(data, verbose=False)
     assert battery.get_solution_LPmodel() is None

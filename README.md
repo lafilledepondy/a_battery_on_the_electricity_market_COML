@@ -33,6 +33,9 @@ TODO
 
 # to run the tests
 python3 -m pytest tests/test_data_loader.py -v
+
+# to run all the tests
+python3 -m pytest tests/ -v
 ```
 
 ## Project Structure
@@ -54,6 +57,7 @@ a_battery_on_the_electricity_market_COML/
 │   └── utils.py
 │
 ├── scripts/
+│   ├── create_dataset_toy.py
 │   ├── create_dataset.py
 │   ├── create_summary.py
 │   └── run_experiments.py
@@ -64,6 +68,9 @@ a_battery_on_the_electricity_market_COML/
 │   ├── test_data_loader.py
 │   ├── test_evaluation.py
 │   └── test_spo_plus_loss.py
+│
+├── data/
+│   └── ...
 │
 ├── results/
 │   └── ...
@@ -77,7 +84,7 @@ _Note: Use marimo for `.py` files in`scripts/`_
 ## Purpose of Each File
 
 | File                        | Main purpose                                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------- |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
 | `battery_LP.py`             | Defines the battery optimization problem: decision variables, objective function, and constraints. |
 | `battery_solver.py`         | Solves the battery linear program using the predicted electricity prices.                          |
 | `data_loader.py`            | Loads and prepares historical electricity prices and input features.                               |
@@ -85,8 +92,11 @@ _Note: Use marimo for `.py` files in`scripts/`_
 | `price_prediction_model.py` | Implements the machine learning model that predicts future electricity prices.                     |
 | `spo_plus_loss.py`          | Implements the SPO+ loss function and its subgradient.                                             |
 | `utils.py`                  | Contains shared helper functions used across the project.                                          |
-| `create_dataset.py`         | Creates the dataset                                                                                | `create_summary.py` | Collects experiment results and generates summary tables and figures. |
+| `create_dataset_toy.py`     | Creates the toy dataset. (the example given in the Exercice Sheet 2 Exercice 7)                    |
+| `create_dataset.py`         | Creates the dataset.                                                                               |
+| `create_summary.py`         | Collects experiment results and generates summary tables and figures.                              |
 | `run_experiments.py`        | Runs the training and experimental pipeline and compares different methods.                        |
+| `test_*.py`                 | Contains unit tests for the corresponding module.                                                  |
 
 ## Workflow
 

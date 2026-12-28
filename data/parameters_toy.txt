@@ -1,0 +1,2 @@
+S = 1 # Battery capacity (MWh)
+R = 2 # Maximum charging/discharging (MW)/hour

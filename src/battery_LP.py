@@ -3,10 +3,10 @@ import time
 import gurobipy as gp
 from gurobipy import GRB
 
-from data_loader import BatteryData_LPmodel
+from src.data_loader import LPmodelData
 
 class Battery_LP:
-    def __init__(self, data: BatteryData_LPmodel, verbose: bool = True) -> None:
+    def __init__(self, data: LPmodelData, verbose: bool = True) -> None:
         self.T = data.T
         self.S = data.S
         self.R = data.R
@@ -154,23 +154,23 @@ class Battery_LP:
 
 
 
-# def mabin():
-#     from data_loader import load_battery_data
-#     data = load_battery_data(
-#         csv_path="data/dataset_toy.csv",
-#         S=1,
-#         R=1,
-#         s0=0,
-#     )
-#     battery = Battery_LP(data,
-#         verbose=True
-#     )
-#     battery.build_LPmodel()
-#     status, solve_time = battery.solve_LPmodel()
-#     battery.print_solution_LPmodel()
-#     solution = battery.get_solution_LPmodel()
-#     battery.close_LPmodel()
-# if __name__ == "__main__": main()
+def main():
+    from src.data_loader import load_LP_data
+    data = load_LP_data(
+        csv_path="data/dataset_toy.csv",
+        param_path="data/parameters_toy.txt",
+        s0=0,
+        date=1
+    )
+    battery = Battery_LP(data,
+        verbose=True
+    )
+    battery.build_LPmodel()
+    status, solve_time = battery.solve_LPmodel()
+    battery.print_solution_LPmodel()
+    solution = battery.get_solution_LPmodel()
+    battery.close_LPmodel()
+if __name__ == "__main__": main()
 
 # def build_model():
     
