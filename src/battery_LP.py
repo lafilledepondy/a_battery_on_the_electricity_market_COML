@@ -138,8 +138,8 @@ class Battery_LP:
         for t in range(1, self.T + 1):
 
             print(
-                f"{t:4d} | "
-                f"{self.pi[t-1]:5.1f} | "
+                f"{t:4d} | " #4d => 4 digits, right-aligned
+                f"{self.pi[t-1]:5.1f} | " #5.1f => 5 digits, 1 decimal, right-aligned
                 f"{solution['charging'][t]:8.2f} | "
                 f"{solution['discharging'][t]:11.2f} | "
                 f"{solution['state_of_charge'][t]:7.2f}"

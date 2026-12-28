@@ -24,9 +24,9 @@ class LPmodelData:
 
 
 def _parse_var_line(line: str) -> float:
-    value_part = line.split("#", 1)[0].strip()
+    value_part = line.split("#", 1)[0].strip() #ignores comments defined after #
     if "=" in value_part:
-        value_part = value_part.split("=", 1)[1].strip()
+        value_part = value_part.split("=", 1)[1].strip() #if = is present=> take the part after it
     return float(value_part)
 
 

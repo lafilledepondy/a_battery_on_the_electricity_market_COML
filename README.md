@@ -53,7 +53,7 @@ a_battery_on_the_electricity_market_COML/
 │   ├── data_loader.py
 │   ├── evaluation.py
 │   ├── price_prediction_model.py
-│   ├── spo_plus_loss.py
+│   ├── loss_functions.py
 │   └── utils.py
 │
 ├── scripts/
@@ -90,7 +90,7 @@ _Note: Use marimo for `.py` files in`scripts/`_
 | `data_loader.py`            | Loads and prepares historical electricity prices and input features.                               |
 | `evaluation.py`             | Evaluates predictions and decisions using metrics such as profit, regret, and prediction error.    |
 | `price_prediction_model.py` | Implements the machine learning model that predicts future electricity prices.                     |
-| `spo_plus_loss.py`          | Implements the SPO+ loss function and its subgradient.                                             |
+| `loss_functions.py`         | Implements decision-focused loss functions: SPO+ loss and Fenchel-Young loss.                      |
 | `utils.py`                  | Contains shared helper functions used across the project.                                          |
 | `create_dataset_toy.py`     | Creates the toy dataset. (the example given in the Exercice Sheet 2 Exercice 7)                    |
 | `create_dataset.py`         | Creates the dataset.                                                                               |
@@ -108,10 +108,10 @@ flowchart TD
     A --> B["Price prediction model φw(x)"]
 
     B --> C["PTO: train with MSE"]
-    B --> D["DFL: train with SPO+"]
+    B --> D["DFL: train with SPO+ or Fenchel-Young"]
 
     C --> E["Trained PTO model"]
-    D --> F["Battery LP + SPO+ subgradient"]
+    D --> F["Battery LP + DFL gradient (SPO+ / Fenchel-Young)"]
     F --> G["Update model parameters"]
     G --> D
     G --> H["Trained DFL model"]
