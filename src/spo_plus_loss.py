@@ -1,34 +1,32 @@
-# import torch, pyepo
+import torch
 
-# optmodel = pyepo.model.grb.shortestPathModel(grid=(5, 5)) # the CO layer (Gurobi)
-# x, c = pyepo.data.shortestpath.genData(1000, 5, (5, 5), deg=4, noise_width=0.5)
-# data = pyepo.data.dataset.optDataset(optmodel, x, c) # also computes y*(c) and its value
-# loader = torch.utils.data.DataLoader(data, batch_size=32, shuffle=True)
-# model = torch.nn.Linear(5, optmodel.num_cost) # phi_w: a linear model
-# spop = pyepo.func.SPOPlus(optmodel) # the SPO+ loss
-# opt = torch.optim.Adam(model.parameters(), lr=1e-2)
-# for epoch in range(20):
-#     for x, c, y_star, obj_star in loader:
-#         loss = spop(model(x), c, y_star, obj_star).mean() # one solve per sample
-#         opt.zero_grad() # reset the gradients (PyTorch accumulates them)
-#         loss.backward() # gradient w.r.t. w, via the subgradient of SPO+
-#         opt.step() 
+def spo_plus_loss(c_hat: torch.Tensor, costs: torch.Tensor, y_opt: torch.Tensor, solver_fn) -> torch.Tensor:
+    """adapted from TP_warcraft `part2_warcraft.py`"""
+    # Solve the optimization problem with modified costs: 2 * c_hat - costs
+    y_hat = solver_fn(2 * c_hat - costs)
+
+    loss = (
+        -((2 * c_hat - costs) * y_hat).sum(dim=-1)
+        + (2 * c_hat * y_opt).sum(dim=-1)
+        - (costs * y_opt).sum(dim=-1)
+    )
+    return loss.mean()
 
 
-# TP 
-# def spo_plus_loss(c_hat, costs, paths):
-#     # TODO: paste the AI's code here, unchanged
-#     # raise NotImplementedError("paste the AI's spo_plus_loss here")
-   
-#     # Solve the shortest-path problem with modified costs
-#     y_hat = shortest_path(2 * c_hat - costs)
-
-#     # Compute the SPO+ loss for each sample
-#     loss = (
-#         -((2 * c_hat - costs) * y_hat).sum(dim=(1, 2))
-#         + (2 * c_hat * paths).sum(dim=(1, 2))
-#         - (costs * paths).sum(dim=(1, 2))
-#     )
-
-#     # Return the mean loss over the batch
-#     return loss.mean()
+def fenchel_young_loss(
+    c_hat: torch.Tensor,
+    y_opt: torch.Tensor,
+    solver_fn,
+    epsilon: float = 1.0,
+    n_samples: int = 20,
+) -> torch.Tensor:
+    """adapted from TP_warcraft `part2_warcraft.py`"""
+    B = c_hat.shape[0]
+    Z = torch.randn(n_samples, *c_hat.shape, device=c_hat.device, dtype=c_hat.dtype)
+    perturbed_costs = c_hat[None, :, :] + epsilon * Z
+    perturbed_costs_flat = perturbed_costs.reshape(-1, *c_hat.shape[1:])
+    perturbed_sols = solver_fn(perturbed_costs_flat)
+    perturbed_sols = perturbed_sols.reshape(n_samples, B, *perturbed_sols.shape[1:])
+    expected_min = (perturbed_costs * perturbed_sols).sum(dim=-1).mean(dim=0)
+    loss = (c_hat * y_opt).sum(dim=-1) - expected_min
+    return loss.mean()
