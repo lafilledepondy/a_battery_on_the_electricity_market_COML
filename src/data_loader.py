@@ -13,7 +13,7 @@ class BatteryData_LPmodel:
     s0: float
     pi: list[float]
 
-    def to_lp_kwargs(self) -> dict:
+    def to_lp_kwargs(self) -> dict: # same as getAttr() but returns all the key args for the LP
         return {
             "T": self.T,
             "S": self.S,
