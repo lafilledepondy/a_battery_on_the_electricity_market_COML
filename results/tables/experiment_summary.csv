@@ -1,0 +1,4 @@
+method,regret_mean_pct,regret_std_pct,mse_mean,time_mean_s
+MSE,39.61,0.55,1269740419590826.8,0.19
+SPO+,42.65,0.92,1168288348372992.0,0.56
+Fenchel-Young,44.41,3.04,7050268595541.33,3.86

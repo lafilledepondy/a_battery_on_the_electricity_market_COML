@@ -197,9 +197,9 @@ def load_daily_data(
 
 def split_daily_data(
     dataset: DailyDataset,
-    train_ratio: float = 0.7,
-    val_ratio: float = 0.15,
-    seed: int = 42,
+    train_ratio: float,
+    val_ratio: float,
+    seed: int,
     standardize: bool = True,
 ) -> tuple[DailyDataset, DailyDataset, DailyDataset]:
     """Shuffle days and split into (train, val, test) DailyDatasets."""
