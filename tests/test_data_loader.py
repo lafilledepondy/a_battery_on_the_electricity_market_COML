@@ -2,8 +2,18 @@ from dataclasses import FrozenInstanceError
 
 import pandas as pd
 import pytest
+import torch
 
-from src.data_loader import LPmodelData, MLData, load_LP_data, load_ml_data
+from src.data_loader import (
+    DailyDataset,
+    LPmodelData,
+    MLData,
+    load_LP_data,
+    load_battery_params,
+    load_daily_data,
+    load_ml_data,
+    split_daily_data,
+)
 
 
 def test_lp_model_data_to_lp_kwargs():
@@ -184,3 +194,42 @@ def test_load_ml_data_missing_feature_cols_raises(tmp_path):
 
     with pytest.raises(ValueError, match="Feature columns not found"):
         load_ml_data(csv_path=csv_file, feature_cols=["hour", "nonexistent"])
+
+
+def test_load_battery_params(tmp_path):
+    param_file = tmp_path / "parameters.txt"
+    param_file.write_text("S = 10.0 # capacity\nR = 2.0 # rate\n", encoding="utf-8")
+
+    S, R = load_battery_params(param_file)
+    assert S == 10.0
+    assert R == 2.0
+
+
+def test_load_daily_data_and_split():
+    ds = load_daily_data("data/dataset.csv", encode_features=True)
+    assert isinstance(ds, DailyDataset)
+    assert ds.features.shape == (100, 24, 13)  # 2 (heure sin/cos) + 4 (saison) + 5 (meteo) + 2 (prev, conf)
+    assert "saison_hiver" in ds.feature_names
+    assert "saison_automne" in ds.feature_names
+    assert "meteo_soleil" in ds.feature_names
+    assert "meteo_tempete" in ds.feature_names
+    assert ds.prices.shape == (100, 24)
+    assert ds.costs.shape == (100, 24)
+    assert torch.allclose(ds.costs, -ds.prices)
+    assert len(ds.dates) == 100
+
+    train_ds, val_ds, test_ds = split_daily_data(ds, train_ratio=0.6, val_ratio=0.2, seed=42)
+    assert train_ds.features.shape == (60, 24, 13)
+    assert val_ds.features.shape == (20, 24, 13)
+    assert test_ds.features.shape == (20, 24, 13)
+    assert set(train_ds.dates).isdisjoint(val_ds.dates)
+    assert set(train_ds.dates).isdisjoint(test_ds.dates)
+    assert set(val_ds.dates).isdisjoint(test_ds.dates)
+
+
+def test_load_daily_data_unequal_hours_raises(tmp_path):
+    csv_file = tmp_path / "bad_days.csv"
+    csv_file.write_text("date,heure,pi\n1,0,10.0\n1,1,20.0\n2,0,15.0\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="expected 2"):
+        load_daily_data(csv_file, encode_features=False)

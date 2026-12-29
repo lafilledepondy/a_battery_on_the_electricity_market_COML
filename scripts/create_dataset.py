@@ -27,22 +27,35 @@ def _(n_heures, n_jours, n_lignes, np, rng):
     dates = np.repeat(np.arange(1, n_jours + 1), n_heures)
     heures = np.tile(np.arange(n_heures), n_jours)
 
+    saisons_labels = ("hiver", "printemps", "ete", "automne")
     jours_par_saison = max(1, n_jours // 4)
-    saisons_par_date = np.repeat(np.arange(1, 5), jours_par_saison)[:n_jours]
+    saisons_par_date = np.repeat(saisons_labels, jours_par_saison)[:n_jours]
     saisons = np.repeat(saisons_par_date, n_heures)
 
     confiance_par_date = rng.integers(1, 11, size=n_jours)
     indicateur_confiance = np.repeat(confiance_par_date, n_heures)
 
-    meteo = np.empty(n_lignes, dtype=int)
+    meteo_labels = ("soleil", "nuageux", "pluie", "orage", "tempete")
 
-    meteo[0] = rng.integers(1, 6)
+    seasonal_weather_weights = {
+        "hiver": np.array([0.18, 0.40, 0.38, 0.030, 0.010]),
+        "printemps": np.array([0.38, 0.36, 0.21, 0.047, 0.003]),
+        "ete": np.array([0.62, 0.25, 0.08, 0.049, 0.001]),
+        "automne": np.array([0.24, 0.38, 0.33, 0.042, 0.008]),
+    }
+
+    meteo_idx = np.empty(n_lignes, dtype=int)
+    meteo_idx[0] = rng.choice(len(meteo_labels), p=seasonal_weather_weights[saisons[0]])
 
     for t in range(1, n_lignes):
-        borne_basse = max(1, meteo[t - 1] - 2)
-        borne_haute = min(5, meteo[t - 1] + 2)
+        borne_basse = max(0, meteo_idx[t - 1] - 1)
+        borne_haute = min(len(meteo_labels) - 1, meteo_idx[t - 1] + 1)
+        candidates = np.arange(borne_basse, borne_haute + 1)
+        weights = seasonal_weather_weights[saisons[t]][candidates]
+        probs = weights / weights.sum()
+        meteo_idx[t] = rng.choice(candidates, p=probs)
 
-        meteo[t] = rng.integers(borne_basse, borne_haute + 1)
+    meteo = np.array([meteo_labels[i] for i in meteo_idx])
     return dates, heures, indicateur_confiance, meteo, saisons
 
 
@@ -72,14 +85,24 @@ def _(df, heures, n_heures, n_jours, n_lignes, np, rng):
     )
 
     season_effects = {
-        1: 15,
-        2: -5,
-        3: -15,
-        4: 10
+        "hiver": 15,
+        "printemps": -5,
+        "ete": -15,
+        "automne": 10,
     }
     season_effect = df["saison"].map(season_effects).to_numpy()
 
-    weather_effect = 2 * (df["meteo"].to_numpy() - 3) ** 2
+    daylight = np.maximum(0.0, np.sin(np.pi * (heures - 6) / 12))
+    base_weather_effects = {
+        "soleil": 0.0,
+        "nuageux": 2.0,
+        "pluie": 4.0,
+        "orage": 8.0,
+        "tempete": 12.0,
+    }
+    base_weather = df["meteo"].map(base_weather_effects).to_numpy()
+    solar_drop = np.where(df["meteo"].to_numpy() == "soleil", -12.0 * daylight, 0.0)
+    weather_effect = base_weather + solar_drop
 
     confidence = df["indicateurDeConfiance"].to_numpy()
     noise_std = np.maximum(8 - 0.6 * confidence, 2)
@@ -125,7 +148,6 @@ def _(df, heures, n_heures, n_jours, n_lignes, np, rng):
 
     df["pi"] = pi
     df["prixMoyenJourPrecedent"] = previous_average
-
     return
 
 
