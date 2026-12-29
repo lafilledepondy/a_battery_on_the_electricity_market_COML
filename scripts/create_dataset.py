@@ -92,17 +92,14 @@ def _(df, heures, n_heures, n_jours, n_lignes, np, rng):
     }
     season_effect = df["saison"].map(season_effects).to_numpy()
 
-    daylight = np.maximum(0.0, np.sin(np.pi * (heures - 6) / 12))
-    base_weather_effects = {
+    weather_effect = {
         "soleil": 0.0,
         "nuageux": 2.0,
         "pluie": 4.0,
         "orage": 8.0,
         "tempete": 12.0,
     }
-    base_weather = df["meteo"].map(base_weather_effects).to_numpy()
-    solar_drop = np.where(df["meteo"].to_numpy() == "soleil", -12.0 * daylight, 0.0)
-    weather_effect = base_weather + solar_drop
+    weather_effect = df["meteo"].map(weather_effect).to_numpy()
 
     confidence = df["indicateurDeConfiance"].to_numpy()
     noise_std = np.maximum(8 - 0.6 * confidence, 2)
